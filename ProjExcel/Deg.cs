@@ -348,8 +348,8 @@ namespace ProjExcel
             return PI * angle / 180;
         }
 
-        [ExcelFunction(Name = "PE.deg.FromRadians", Description = "Converts an angle in radians to decimal degrees")]
-        public static double FromRadians([ExcelArgument(Name = "angle", Description = "Angle in radians")] double angle)
+        [ExcelFunction(Name = "PE.deg.ToDegrees", Description = "Converts an angle in radians to decimal degrees")]
+        public static double ToDegrees([ExcelArgument(Name = "angle", Description = "Angle in radians")] double angle)
         {
             return 180 * angle / PI;
         }
