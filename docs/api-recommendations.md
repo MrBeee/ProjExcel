@@ -8,15 +8,15 @@ Explicit candidate selection, 2D/3D/4D input handling, and transform metadata ac
 
 ## Unit test workbook coverage
 
-`ExcelTests` has nine workbooks corresponding to the nine source files with `[TestMethod]` methods in `D:\GitHub\SharpProj\src\SharpProj.Tests`. `BasicTests.xlsx` and `AxisHeightsTests.xlsx` each have a populated sheet named for every source method (32 and 5, respectively). Together with the previously audited two populated sheets in `DistanceTests.xlsx`, that gives **39 populated test sheets for 67 source methods** and **28 methods without a populated corresponding sheet**. A populated sheet is not necessarily a completed test: coverage requires inputs and explicit checks equivalent to the source method's material assertions. The user reports that a fresh Excel recalculation of `BasicTests.xlsx` produced no failed tests at `Summary!F9`; this live result is user-reported, not independently reproduced from saved formula caches.
+`ExcelTests` has nine workbooks corresponding to the nine source files with `[TestMethod]` methods in `D:\GitHub\SharpProj\src\SharpProj.Tests`. `BasicTests.xlsx`, `AxisHeightsTests.xlsx`, `InfoTests.xlsx`, and `InitTests.xlsx` each have a populated sheet named for every source method (32, 5, 9, and 1, respectively). Together with the previously audited two populated sheets in `DistanceTests.xlsx`, that gives **49 populated test sheets for 67 source methods** and **18 methods without a populated corresponding sheet**. A populated sheet is not necessarily a completed test: coverage requires inputs and explicit checks equivalent to the source method's material assertions. The user reports that a fresh Excel recalculation of `BasicTests.xlsx` produced no failed tests at `Summary!F9`; this live result is user-reported, not independently reproduced from saved formula caches.
 
 | Workbook | Populated sheets representing source methods | Source methods | Gaps |
 | --- | ---: | ---: | --- |
 | `BasicTests.xlsx` | 32 | 32 | Complete for the defined ProjExcel workbook scope, with user-reported passing recalculation and documented SharpProj parity exceptions. |
 | `AxisHeightsTests.xlsx` | 5 | 5 | All method sheets present. Live recalculation has not been independently verified. |
 | `DistanceTests.xlsx` | 2 | 3 | `DistanceDemoNormalized` lacks a sheet. |
-| `InfoTests.xlsx` | 0 | 9 | Empty `Sheet1` only. |
-| `InitTests.xlsx` | 0 | 1 | Empty `Sheet1` only. |
+| `InfoTests.xlsx` | 9 | 9 | All method sheets populated; direct `GetIdentifiers(type).First()`/object creation assertions remain partial where no matching UDF exists. |
+| `InitTests.xlsx` | 1 | 1 | `TestITRFS` sheet tests the `+init` transform description; it currently fails in the add-in environment because the ITRF2000 resource cannot be found. |
 | `PPointTests.xlsx` | 0 | 6 | Empty `Sheet1` only. |
 | `ProjectionTypesTests.xlsx` | 0 | 1 | Empty `Sheet1` only. |
 | `SridTests.xlsx` | 0 | 4 | Empty `Sheet1` only. |
@@ -38,6 +38,8 @@ The saved BasicTests formulas now provide explicit checks in several previously 
 Other populated sheets also need targeted source-assertion mapping. Saved `FALSE` values on property UDFs can be expected data rather than failed assertions.
 
 `AxisHeightsTests.xlsx` now has `HeightConversionNLBE`, `DistanceInNL`, `RecreateViaWKT`, `NL_Wgs84`, and `CreateFromWKT` sheets; `Summary!D13:D17` references their `G6` results and `D18` aggregates them. `NL_Wgs84!G6` includes its `G69:G70` WKT/PROJ round-trip checks. Its PROJ-string comparison is sensitive to whitespace; the source test compares multiline output, while the sheet uses a single-line rendering. `RecreateViaWKT` also contains a source-level `Assert.Inconclusive` when the WKT-reloaded PROJ string differs; distinguish that known limitation from a passing comparison. Saved TRUE caches alone cannot establish a fresh Excel recalculation. Both populated `DistanceTests.xlsx` sheets still need assertion-equivalence review.
+
+`InfoTests.xlsx` contains all nine method sheets. The four newly populated `CreateDynamicVerticalReferenceF`, `CreateConcatenatedOperation`, `CreateConversion`, and `CreateTransform` sheets inspect known EPSG records through `PE.crs.Properties` or `PE.trf.Properties`; their name/type checks recalculated TRUE in Excel and their coverage cell explicitly reports `PARTIAL PASS`. They do not reproduce SharpProj's selection of the first identifier by type or direct `Datum.CreateFromDatabase`/`CoordinateTransform.CreateFromDatabase` calls. `InitTests.xlsx` now has a `TestITRFS` sheet that calls `PE.trf.Properties` and `PE.trf.ToString` on `+init=ITRF2000:ITRF2005 +t_obs=2010.5`; recalculation reports FALSE because SharpProj 9.5.1 cannot find `C:\Users\BartD\AppData\Local\proj\#proj-9.5.1-ITRF2000`. The test deliberately does not convert this resource error into a pass. The system `projinfo` tool resolves the same description using a different PROJ installation, so resource availability must be resolved in the add-in environment before claiming this test passes.
 
 ### Separate PROJ WKT round-trip issue: New Zealand deformation model
 
