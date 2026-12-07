@@ -201,8 +201,8 @@ namespace ProjExcel
             Category = "LST - List related",
             Description = "Lists geoid models associated with a database coordinate reference system")]
         public static object GeoidModelList(
-            [ExcelArgument(Name = "Crs", Description = "Single CRS value, for example EPSG:5703")] object crs,
-            [ExcelArgument(Name = "Header", Description = "Use header row (true)")] object header = null)
+            [ExcelArgument(Name = "Header", Description = "Use header row (true)")] object header,
+            [ExcelArgument(Name = "Crs", Description = "Single CRS value, for example EPSG:5703")] object crs)
         {
             try
             {
@@ -250,10 +250,10 @@ namespace ProjExcel
         }
 
         [ExcelFunction(
-            Name = "PE.lst.OperationList",
+            Name = "PE.lst.ProjOperationDefinitionList",
             Category = "LST - List related",
-            Description = "Provides a (vertical) spillover list with all operations from the PROJ database")]
-        public static object OperationList(
+            Description = "Lists PROJ operation definitions and their required argument counts")]
+        public static object ProjOperationDefinitionList(
             [ExcelArgument("Use header row (true)", Name = "Header")] object header
             )
         {
@@ -300,8 +300,8 @@ namespace ProjExcel
             Category = "LST - List related",
             Description = "Lists PROJ database units of measurement, optionally filtered by category")]
         public static object UnitOfMeasurementList(
-            [ExcelArgument(Name = "Category", Description = "Unit category (blank = all categories)")] object category = null,
-            [ExcelArgument(Name = "Header", Description = "Use header row (true)")] object header = null)
+            [ExcelArgument(Name = "Header", Description = "Use header row (true)")] object header,
+            [ExcelArgument(Name = "Category", Description = "Unit category (blank = all categories)")] object category = null)
         {
             try
             {

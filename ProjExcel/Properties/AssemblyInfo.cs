@@ -6,11 +6,11 @@ using System.Runtime.InteropServices;
 // set of attributes. Change these attribute values to modify the information
 // associated with an assembly.
 [assembly: AssemblyTitle("ProjExcel")]
-[assembly: AssemblyDescription("Excel extension for geophysical analysis")]
+[assembly: AssemblyDescription("Excel extension for geographical analysis")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("Duijndam.Dev")]
 [assembly: AssemblyProduct("ProjExcel")]
-[assembly: AssemblyCopyright("Copyright Duijndam.Dev ©  2026")]
+[assembly: AssemblyCopyright("Copyright Duijndam.Dev © 2026")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 
