@@ -837,7 +837,10 @@ namespace ProjExcel
         public static object EuclideanArea(
             [ExcelArgument("Single cell with EPSG:1234, an EPSG code, WKT, JSON or PROJ string", Name = "Crs")] object oCrs,
             [ExcelArgument("Vertical list of points", Name = "PointList")] object[,] Points,
-            [ExcelArgument("Normalize area to [m2] (true)", Name = "Normalized")] object normalized
+            [ExcelArgument(
+                "TRUE (default): use normalized CRS axes and convert area to square metres. " +
+                "FALSE: retain original CRS axes and input coordinate units. Point columns are not reordered.",
+                Name = "Normalized")] object normalized
             )
         {
             try
@@ -928,8 +931,11 @@ namespace ProjExcel
         public static object EuclideanDistance(
             [ExcelArgument("Single cell with EPSG:1234, an EPSG code, WKT, JSON or PROJ string", Name = "Crs")] object oCrs,
             [ExcelArgument("Start point (or vertical list) of x,y points)", Name = "startPointOrPointList")] object[,] Point1,
-            [ExcelArgument("End point (ignored when using list of points)", Name = "endPointOrNul")] object[,] Point2,
-            [ExcelArgument("Normalize distance to [m] (true)", Name = "Normalized")] object normalized
+            [ExcelArgument("End point (ignored when using list of points)", Name = "endPointOrNull")] object[,] Point2,
+            [ExcelArgument(
+                "TRUE (default): use normalized CRS axes and convert distance to metres using the first axis unit. " +
+                "FALSE: retain original CRS axes and input coordinate units. Point columns are not reordered.",
+                Name = "Normalized")] object normalized
             )
         {
             try
@@ -964,8 +970,8 @@ namespace ProjExcel
                 // Now get the last point from Point2 if needed
                 if (nPoints > nPoint1Rows)
                 {
-                    points[nPoints - 1, 0] = MeasurementCoordinate(Point2, 0, 0, "endPointOrNul");
-                    points[nPoints - 1, 1] = MeasurementCoordinate(Point2, 0, 1, "endPointOrNul");
+                    points[nPoints - 1, 0] = MeasurementCoordinate(Point2, 0, 0, "endPointOrNull");
+                    points[nPoints - 1, 1] = MeasurementCoordinate(Point2, 0, 1, "endPointOrNull");
                 }
 
                 using (ProjContext pjContext = CreateContext())
@@ -1018,8 +1024,11 @@ namespace ProjExcel
         public static object EuclideanDistanceZ(
             [ExcelArgument("Single cell with EPSG:1234, an EPSG code, WKT, JSON or PROJ string", Name = "Crs")] object oCrs,
             [ExcelArgument("Start point (or vertical list) of x,y,z points)", Name = "startPointOrPointList")] object[,] Point1,
-            [ExcelArgument("End point (ignored when using list of points)", Name = "endPointOrNul")] object[,] Point2,
-            [ExcelArgument("Normalize distance to [m] (true)", Name = "Normalized")] object normalized
+            [ExcelArgument("End point (ignored when using list of points)", Name = "endPointOrNull")] object[,] Point2,
+            [ExcelArgument(
+                "TRUE (default): use normalized CRS axes and scale 3D distance by the first axis unit factor. " +
+                "FALSE: retain original CRS axes and input coordinate units. Point columns are not reordered.",
+                Name = "Normalized")] object normalized
             )
         {
             try
@@ -1072,13 +1081,13 @@ namespace ProjExcel
                     {
                         default:
                         case 2:
-                            points[nPoints - 1] = new PPoint(MeasurementCoordinate(Point2, 0, 0, "endPointOrNul"), MeasurementCoordinate(Point2, 0, 1, "endPointOrNul"));
+                            points[nPoints - 1] = new PPoint(MeasurementCoordinate(Point2, 0, 0, "endPointOrNull"), MeasurementCoordinate(Point2, 0, 1, "endPointOrNull"));
                             break;
                         case 3:
-                            points[nPoints - 1] = new PPoint(MeasurementCoordinate(Point2, 0, 0, "endPointOrNul"), MeasurementCoordinate(Point2, 0, 1, "endPointOrNul"), MeasurementCoordinate(Point2, 0, 2, "endPointOrNul"));
+                            points[nPoints - 1] = new PPoint(MeasurementCoordinate(Point2, 0, 0, "endPointOrNull"), MeasurementCoordinate(Point2, 0, 1, "endPointOrNull"), MeasurementCoordinate(Point2, 0, 2, "endPointOrNull"));
                             break;
                         case 4:
-                            points[nPoints - 1] = new PPoint(MeasurementCoordinate(Point2, 0, 0, "endPointOrNul"), MeasurementCoordinate(Point2, 0, 1, "endPointOrNul"), MeasurementCoordinate(Point2, 0, 2, "endPointOrNul"), MeasurementCoordinate(Point2, 0, 3, "endPointOrNul"));
+                            points[nPoints - 1] = new PPoint(MeasurementCoordinate(Point2, 0, 0, "endPointOrNull"), MeasurementCoordinate(Point2, 0, 1, "endPointOrNull"), MeasurementCoordinate(Point2, 0, 2, "endPointOrNull"), MeasurementCoordinate(Point2, 0, 3, "endPointOrNull"));
                             break;
                     }
                 }
@@ -1137,7 +1146,7 @@ namespace ProjExcel
             )]
         public static object GeodesicArea(
             [ExcelArgument("Single cell with EPSG:1234, an EPSG code, WKT, JSON or PROJ string", Name = "Crs")] object oCrs,
-            [ExcelArgument("Vertical list of points in a polygon)", Name = "startPointOrPointList")] object[,] Points,
+            [ExcelArgument("Vertical list of points)", Name = "PointList")] object[,] Points,
             [ExcelArgument("Use normalized axis ordering: {long, lat} & {x, y} (true)", Name = "Normalized")] object normalized
             )
         {
@@ -1208,7 +1217,7 @@ namespace ProjExcel
         public static object GeodesicDistance(
             [ExcelArgument("Single cell with EPSG:1234, an EPSG code, WKT, JSON or PROJ string", Name = "Crs")] object oCrs,
             [ExcelArgument("Start point (or vertical list of points)", Name = "startPointOrPointList")] object[,] Point1,
-            [ExcelArgument("End point (ignored when using list of points)", Name = "endPointOrNul")] object[,] Point2,
+            [ExcelArgument("End point (ignored when using list of points)", Name = "endPointOrNull")] object[,] Point2,
             [ExcelArgument("Use normalized axis ordering: {long, lat} & {x, y} (true)", Name = "Normalized")] object normalized
             )
         {
@@ -1262,13 +1271,13 @@ namespace ProjExcel
                     {
                         default:
                         case 2:
-                            points[nPoints - 1] = new PPoint(MeasurementCoordinate(Point2, 0, 0, "endPointOrNul"), MeasurementCoordinate(Point2, 0, 1, "endPointOrNul"));
+                            points[nPoints - 1] = new PPoint(MeasurementCoordinate(Point2, 0, 0, "endPointOrNull"), MeasurementCoordinate(Point2, 0, 1, "endPointOrNull"));
                             break;
                         case 3:
-                            points[nPoints - 1] = new PPoint(MeasurementCoordinate(Point2, 0, 0, "endPointOrNul"), MeasurementCoordinate(Point2, 0, 1, "endPointOrNul"), MeasurementCoordinate(Point2, 0, 2, "endPointOrNul"));
+                            points[nPoints - 1] = new PPoint(MeasurementCoordinate(Point2, 0, 0, "endPointOrNull"), MeasurementCoordinate(Point2, 0, 1, "endPointOrNull"), MeasurementCoordinate(Point2, 0, 2, "endPointOrNull"));
                             break;
                         case 4:
-                            points[nPoints - 1] = new PPoint(MeasurementCoordinate(Point2, 0, 0, "endPointOrNul"), MeasurementCoordinate(Point2, 0, 1, "endPointOrNul"), MeasurementCoordinate(Point2, 0, 2, "endPointOrNul"), MeasurementCoordinate(Point2, 0, 3, "endPointOrNul"));
+                            points[nPoints - 1] = new PPoint(MeasurementCoordinate(Point2, 0, 0, "endPointOrNull"), MeasurementCoordinate(Point2, 0, 1, "endPointOrNull"), MeasurementCoordinate(Point2, 0, 2, "endPointOrNull"), MeasurementCoordinate(Point2, 0, 3, "endPointOrNull"));
                             break;
                     }
                 }
@@ -1304,7 +1313,7 @@ namespace ProjExcel
         public static object GeodesicDistanceZ(
             [ExcelArgument("Single cell with EPSG:1234, an EPSG code, WKT, JSON or PROJ string", Name = "Crs")] object oCrs,
             [ExcelArgument("Start point (or vertical list) of x,y,z points)", Name = "startPointOrPointList")] object[,] Point1,
-            [ExcelArgument("End point (ignored when using list of points)", Name = "endPointOrNul")] object[,] Point2,
+            [ExcelArgument("End point (ignored when using list of points)", Name = "endPointOrNull")] object[,] Point2,
             [ExcelArgument("Use normalized axis ordering: {long, lat} & {x, y} (true)", Name = "Normalized")] object normalized
             )
         {
@@ -1358,13 +1367,13 @@ namespace ProjExcel
                     {
                         default:
                         case 2:
-                            points[nPoints - 1] = new PPoint(MeasurementCoordinate(Point2, 0, 0, "endPointOrNul"), MeasurementCoordinate(Point2, 0, 1, "endPointOrNul"));
+                            points[nPoints - 1] = new PPoint(MeasurementCoordinate(Point2, 0, 0, "endPointOrNull"), MeasurementCoordinate(Point2, 0, 1, "endPointOrNull"));
                             break;
                         case 3:
-                            points[nPoints - 1] = new PPoint(MeasurementCoordinate(Point2, 0, 0, "endPointOrNul"), MeasurementCoordinate(Point2, 0, 1, "endPointOrNul"), MeasurementCoordinate(Point2, 0, 2, "endPointOrNul"));
+                            points[nPoints - 1] = new PPoint(MeasurementCoordinate(Point2, 0, 0, "endPointOrNull"), MeasurementCoordinate(Point2, 0, 1, "endPointOrNull"), MeasurementCoordinate(Point2, 0, 2, "endPointOrNull"));
                             break;
                         case 4:
-                            points[nPoints - 1] = new PPoint(MeasurementCoordinate(Point2, 0, 0, "endPointOrNul"), MeasurementCoordinate(Point2, 0, 1, "endPointOrNul"), MeasurementCoordinate(Point2, 0, 2, "endPointOrNul"), MeasurementCoordinate(Point2, 0, 3, "endPointOrNul"));
+                            points[nPoints - 1] = new PPoint(MeasurementCoordinate(Point2, 0, 0, "endPointOrNull"), MeasurementCoordinate(Point2, 0, 1, "endPointOrNull"), MeasurementCoordinate(Point2, 0, 2, "endPointOrNull"), MeasurementCoordinate(Point2, 0, 3, "endPointOrNull"));
                             break;
                     }
                 }
