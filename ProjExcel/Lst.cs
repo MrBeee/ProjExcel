@@ -29,16 +29,13 @@ namespace ProjExcel
             [ExcelArgument("Use header row (true)", Name = "Header")] object header
             )
         {
-            bool bHeader = Optional.Check(header, true);
-            int nOffset = bHeader ? 1 : 0;
-
             try
             {
-                string[] authorities;
-                using (ProjContext pjContext = new ProjContext() { EnableNetworkConnections = false })
-                {
-                    authorities = pjContext.GetAuthorities().ToArray();
-                }
+                bool bHeader = Optional.Check(header, true);
+                int nOffset = bHeader ? 1 : 0;
+                string[] authorities = GetAuthorityList();
+                if (authorities.Length == 0)
+                    return "#ERR: No authorities found.";
 
                 object[,] res = new object[authorities.Length + nOffset, 1];
 
@@ -74,8 +71,7 @@ namespace ProjExcel
         {
             using (ProjContext pjContext = new ProjContext() { EnableNetworkConnections = false })
             {
-                return pjContext.GetCoordinateReferenceSystems()
-                    .Select(crsInfo => crsInfo.Authority)
+                return pjContext.GetAuthorities()
                     .Where(authority => !String.IsNullOrWhiteSpace(authority))
                     .Distinct(StringComparer.OrdinalIgnoreCase)
                     .OrderBy(authority => authority, StringComparer.OrdinalIgnoreCase)
@@ -94,12 +90,11 @@ namespace ProjExcel
             [ExcelArgument("Filter by celestial body (blank = all)", Name = "CelestialBodyName")] object celestialBodyName = null
             )
         {
-            bool bHeader = Optional.Check(header, true);
-            bool bAllowDeprecated = Optional.Check(allowDeprecated, true);
-            int nOffset = bHeader ? 1 : 0;
-
             try
             {
+                bool bHeader = Optional.Check(header, true);
+                bool bAllowDeprecated = Optional.Check(allowDeprecated, true);
+                int nOffset = bHeader ? 1 : 0;
                 if ((!Optional.IsEmpty(authority) && !(authority is string)) ||
                     (!Optional.IsEmpty(celestialBodyName) && !(celestialBodyName is string)))
                     throw new ArgumentException("Authority and CelestialBodyName must be text values.");
@@ -109,6 +104,8 @@ namespace ProjExcel
                 object[,] data = string.IsNullOrEmpty(authorityFilter) && string.IsNullOrEmpty(bodyFilter)
                     ? GetCoordinateReferenceSystemList(bAllowDeprecated)
                     : BuildCoordinateReferenceSystemList(bAllowDeprecated, authorityFilter, bodyFilter);
+                if (data.GetLength(0) == 0)
+                    return "#ERR: No coordinate reference systems found.";
 
                 object[,] res = new object[data.GetLength(0) + nOffset, data.GetLength(1)];
 
@@ -167,6 +164,23 @@ namespace ProjExcel
         {
             using (ProjContext pjContext = new ProjContext() { EnableNetworkConnections = false })
             {
+                if (!string.IsNullOrEmpty(authority))
+                {
+                    authority = GetAuthorityList().FirstOrDefault(name =>
+                        string.Equals(name, authority, StringComparison.OrdinalIgnoreCase));
+                    if (authority == null)
+                        return new object[0, 8];
+                }
+
+                if (!string.IsNullOrEmpty(celestialBodyName))
+                {
+                    celestialBodyName = pjContext.GetCelestialBodies()
+                        .Select(body => body.Name)
+                        .FirstOrDefault(name => string.Equals(name, celestialBodyName, StringComparison.OrdinalIgnoreCase));
+                    if (celestialBodyName == null)
+                        return new object[0, 8];
+                }
+
                 var crsItems = pjContext.GetCoordinateReferenceSystems(new CoordinateReferenceSystemFilter
                 {
                     AllowDeprecated = allowDeprecated,
@@ -179,17 +193,14 @@ namespace ProjExcel
                 {
                     var crsInfo = crsItems[i];
 
-                    using (var crs = crsInfo.Create())
-                    {
-                        res[i, 0] = crsInfo.Authority;
-                        res[i, 1] = crsInfo.Code;
-                        res[i, 2] = crsInfo.Type.ToString();
-                        res[i, 3] = crsInfo.ProjectionName ?? "<undefined>";
-                        res[i, 4] = crsInfo.Name;
-                        res[i, 5] = crsInfo.AreaName;
-                        res[i, 6] = crsInfo.GetGeoidModels().Count;
-                        res[i, 7] = crsInfo.IsDeprecated;
-                    }
+                    res[i, 0] = crsInfo.Authority;
+                    res[i, 1] = crsInfo.Code;
+                    res[i, 2] = crsInfo.Type.ToString();
+                    res[i, 3] = crsInfo.ProjectionName ?? "<undefined>";
+                    res[i, 4] = crsInfo.Name;
+                    res[i, 5] = crsInfo.AreaName;
+                    res[i, 6] = crsInfo.GetGeoidModels().Count;
+                    res[i, 7] = crsInfo.IsDeprecated;
                 }
 
                 return res;
@@ -224,7 +235,7 @@ namespace ProjExcel
                         throw new ArgumentException($"CRS {identifier.Authority}:{identifier.Code} was not found in the PROJ database.");
 
                     var models = crsInfo.GetGeoidModels();
-                    if (models.Count == 0 && !bHeader)
+                    if (models.Count == 0)
                         return "#ERR: No geoid models found for the CRS.";
 
                     object[,] result = new object[models.Count + (bHeader ? 1 : 0), 2];
@@ -257,13 +268,14 @@ namespace ProjExcel
             [ExcelArgument("Use header row (true)", Name = "Header")] object header
             )
         {
-            bool bHeader = Optional.Check(header, true);
-            int nOffset = bHeader ? 1 : 0;
-
             try
             {
+                bool bHeader = Optional.Check(header, true);
+                int nOffset = bHeader ? 1 : 0;
                 ProjOperationDefinition.ProjOperationDefinitionCollection v = ProjOperationDefinition.All;
                 int nCount = v.Count;
+                if (nCount == 0)
+                    return "#ERR: No PROJ operation definitions found.";
 
                 object[,] res = new object[nCount + nOffset, 5];
                 int i = 0;
@@ -293,7 +305,7 @@ namespace ProjExcel
             {
                 return AddIn.ProcessException(ex);
             }
-        } // OperationList
+        }
 
         [ExcelFunction(
             Name = "PE.lst.UnitOfMeasurementList",
@@ -312,12 +324,12 @@ namespace ProjExcel
                 string categoryFilter = (category as string)?.Trim();
                 using (ProjContext pjContext = new ProjContext() { EnableNetworkConnections = false })
                 {
-                    var units = pjContext.GetUnitsOfMeasurement(new UnitOfMeasurementFilter
-                    {
-                        Category = string.IsNullOrEmpty(categoryFilter) ? null : categoryFilter
-                    });
+                    var units = pjContext.GetUnitsOfMeasurement(new UnitOfMeasurementFilter())
+                        .Where(unit => string.IsNullOrEmpty(categoryFilter) ||
+                            string.Equals(unit.Category, categoryFilter, StringComparison.OrdinalIgnoreCase))
+                        .ToList();
 
-                    if (units.Count == 0 && !bHeader)
+                    if (units.Count == 0)
                         return "#ERR: No units of measurement found.";
 
                     object[,] result = new object[units.Count + (bHeader ? 1 : 0), 6];
@@ -360,15 +372,16 @@ namespace ProjExcel
             [ExcelArgument("Use header row (true)", Name = "Header")] object header
             )
         {
-            bool bHeader = Optional.Check(header, true);
-            int nOffset = bHeader ? 1 : 0;
-
             try
             {
+                bool bHeader = Optional.Check(header, true);
+                int nOffset = bHeader ? 1 : 0;
                 using (ProjContext pjContext = new ProjContext() { EnableNetworkConnections = false })
                 {
                     var bodies = pjContext.GetCelestialBodies();
                     int nCount = bodies.Count;
+                    if (nCount == 0)
+                        return "#ERR: No celestial bodies found.";
 
                     object[,] res = new object[nCount + nOffset, 3];
                     int i = 0;

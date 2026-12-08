@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 
@@ -18,24 +19,46 @@ namespace ProjExcel
             "Proj.EsriVersion", "Proj.IgnfVersion", "Proj.LogLevel", "Proj.Version"
         };
 
+        private static readonly IReadOnlyDictionary<string, string> LibPropertyDescriptions =
+            new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                { "AddIn.AssemblyVersion", "Version of the add-in assembly." },
+                { "AddIn.FileVersion", "File version declared by the add-in assembly." },
+                { "AddIn.InformationalVersion", "Informational version declared by the add-in assembly." },
+                { "AddIn.LastWriteTime", "Last modification time of the loaded XLL file." },
+                { "Excel.OperatingSystem", "Operating system string reported by Excel." },
+                { "ExcelDna.Version", "File version of the Excel-DNA integration assembly." },
+                { "Proj.DataVersion", "Version of the PROJ data files." },
+                { "Proj.EnableNetworkConnections", "Whether network connections are enabled in the PROJ context." },
+                { "Proj.EndpointUrl", "Network endpoint URL of the PROJ context." },
+                { "Proj.EpsgVersion", "Version of the EPSG data in the PROJ database." },
+                { "Proj.EsriVersion", "Version of the ESRI data in the PROJ database." },
+                { "Proj.IgnfVersion", "Version of the IGNF data in the PROJ database." },
+                { "Proj.LogLevel", "Logging level of the PROJ context." },
+                { "Proj.Version", "Version of the PROJ library." }
+            };
+
         internal static ProjContext CreateContext()
         {
             return ProjService.Default.CreateContext();
         }
 
-        [ExcelFunction(Name = "PE.lib.ListLibProperties", Description = "List accessible library properties by name and index")]
+        [ExcelFunction(
+            Name = "PE.lib.ListLibProperties",
+            Category = "LIB - ProjExcel library related",
+            Description = "Lists valid library property names and descriptions for PE.lib.Properties().")]
         public static object ListLibProperties(
             [ExcelArgument(Name = "transpose", Description = "Transpose the list (FALSE)")] object transpose = null)
         {
             try
             {
                 object[,] result = new object[LibPropertyNames.Length + 1, 2];
-                result[0, 0] = "Index";
-                result[0, 1] = "Property name";
+                result[0, 0] = "Property name";
+                result[0, 1] = "Description";
                 for (int i = 0; i < LibPropertyNames.Length; i++)
                 {
-                    result[i + 1, 0] = i;
-                    result[i + 1, 1] = LibPropertyNames[i];
+                    result[i + 1, 0] = LibPropertyNames[i];
+                    result[i + 1, 1] = LibPropertyDescriptions[LibPropertyNames[i]];
                 }
 
                 if (!Optional.Check(transpose, false))
@@ -95,7 +118,10 @@ namespace ProjExcel
             return indices;
         }
 
-        [ExcelFunction(Name = "PE.lib.Options", Description = "Create a comma-separated selection of library property tokens")]
+        [ExcelFunction(
+            Name = "PE.lib.Options",
+            Category = "LIB - ProjExcel library related",
+            Description = "Create a comma-separated selection of library property tokens")]
         public static string Options(
             [ExcelArgument(Name = "AddIn.AssemblyVersion", Description = "Include add-in assembly version")] object assemblyVersion = null,
             [ExcelArgument(Name = "AddIn.FileVersion", Description = "Include add-in file version")] object fileVersion = null,
@@ -161,7 +187,10 @@ namespace ProjExcel
                 : value;
         }
 
-        [ExcelFunction(Name = "PE.lib.Properties", Description = "Show library properties selected by name or index in adjacent cells")]
+        [ExcelFunction(
+            Name = "PE.lib.Properties",
+            Category = "LIB - ProjExcel library related",
+            Description = "Show library properties selected by name or index in adjacent cells")]
         public static object Properties(
             [ExcelArgument(Name = "properties", Description = "Comma-separated property names or indices; see PE.lib.ListLibProperties()")] object properties,
             [ExcelArgument(Name = "nullValues", Description = "Replacement for missing values (<null>)")] object nullValues = null)
@@ -194,7 +223,10 @@ namespace ProjExcel
             }
         }
 
-        [ExcelFunction(Name = "PE.lib.VersionInfo", Description = "Returns a selected information aspect of the add-in")]
+        [ExcelFunction(
+            Name = "PE.lib.VersionInfo",
+            Category = "LIB - ProjExcel library related",
+            Description = "Returns a selected information aspect of the add-in")]
         public static string VersionInfo(
              [ExcelArgument("Info type (0); 0 = PROJ version, 1 = PROJ DB version, 2 = EPSG DB version, 3 = ESRI DB version, 4 = IGNF DB version ,  5 = Network info, 6 = Network Url, 7 = LogLevelAddIn 8 = Assembly version, 9 = Compile time", Name = "Mode")] object oMode)
         {

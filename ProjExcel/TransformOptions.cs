@@ -574,7 +574,10 @@ namespace ProjExcel
             return number;
         }
 
-        [ExcelFunction(Name = "PE.trf.ListTransformOptions", Description = "List transform option inputs and token settings with their purposes")]
+        [ExcelFunction(
+            Name = "PE.trf.ListTransformOptions",
+            Category = "TRF - Coordinate transform related",
+            Description = "List transform option inputs and token settings with their purposes")]
         public static object[,] ListTransformOptions()
         {
             return new object[,]
@@ -616,7 +619,10 @@ namespace ProjExcel
         // 
         // So I need to check if these are needed in the future. For now, I will include them in the output string.
 
-        [ExcelFunction(Name = "PE.trf.Options", Description = "Creates an options token for CoordinateTransform options")]
+        [ExcelFunction(
+            Name = "PE.trf.Options", 
+            Category = "TRF - Coordinate transform related",
+            Description = "Creates an options token for CoordinateTransform options")]
         public static string Options(
             [ExcelArgument(Name = "CandidateIndex", Description = "Transform candidate index (0)")] object candidateIndex = null,
             [ExcelArgument(Name = "AllowDeprecatedCrs", Description = "Allow deprecated CRSs (FALSE)")] object allowDeprecatedCrs = null,
@@ -733,7 +739,10 @@ namespace ProjExcel
             }
         }
 
-        [ExcelFunction(Name = "PE.trf.OptionsEx", Description = "Adds PROJ context settings to a transform options token")]
+        [ExcelFunction(
+            Name = "PE.trf.OptionsEx", 
+            Category = "TRF - Coordinate transform related",
+            Description = "Adds PROJ context settings to a transform options token")]
         public static string OptionsEx(
             [ExcelArgument(Name = "transformOptions", Description = "Cell containing output from PE.trf.Options()  (blank = defaults)")] object transformOptions = null,
             [ExcelArgument(Name = "EnableNetworkConnections", Description = "Allow online grid access (default: TRUE)")] object enableNetworkConnections = null,

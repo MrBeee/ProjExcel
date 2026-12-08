@@ -367,7 +367,10 @@ namespace ProjExcel
             return kmlOut;
         }
 
-        [ExcelFunction(Name = "PE.gps.AsGpxTracks", Description = "Exports a (vertical) list of EPSG:4326 points (Long, Lat [,Ele [,Tim/PtName]]) as a GPX string")]
+        [ExcelFunction(
+            Name = "PE.gps.AsGpxTracks",
+            Category = "GPS - GPX & KML track management",
+            Description = "Exports a (vertical) list of EPSG:4326 points (Long, Lat [,Ele [,Tim/PtName]]) as a GPX string")]
         public static object AsGpxTracks(
             [ExcelArgument("List (with 2 - 4 columns) of input points", Name = "points")] object [,] oPoints
             )
@@ -576,7 +579,10 @@ namespace ProjExcel
 */
         } // AsGpxTracks
 
-        [ExcelFunction(Name = "PE.gps.AsKmlTracks", Description = "Exports a (vertical) list of EPSG:4326 points (Long, Lat [,Ele]) as a GPX string")]
+        [ExcelFunction(
+            Name = "PE.gps.AsKmlTracks",
+            Category = "GPS - GPX & KML track management",
+            Description = "Exports a (vertical) list of EPSG:4326 points (Long, Lat [,Ele]) as a KML string")]
         public static object AsKmlTracks(
             [ExcelArgument("List of input points with 2 (or 3) columns for (long, lat, [ele]) values", Name = "points")] object [,] oPoints
             )

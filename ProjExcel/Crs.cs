@@ -140,13 +140,75 @@ namespace ProjExcel
             "UsageArea.Name", "UsageArea.NorthLatitude", "UsageArea.SouthLatitude", "UsageArea.WestLongitude"
         };
 
+        private static readonly IReadOnlyDictionary<string, string> CrsPropertyDescriptions = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            { "Axis.Count", "Number of axes in the CRS." },
+            { "CelestialBodyName", "Name of the celestial body associated with the CRS." },
+            { "CoordinateSystem.Axis.Count", "Number of axes in the CRS coordinate system." },
+            { "CoordinateSystem.CoordinateSystemType", "Coordinate system classification." },
+            { "CoordinateSystem.Name", "Name of the coordinate system." },
+            { "CoordinateSystem.Type", "Type of the coordinate system." },
+            { "Datum.Name", "Name of the CRS datum." },
+            { "Datum.Type", "Type of the CRS datum." },
+            { "DistanceTransform.Exists", "Whether a distance transform is present on the CRS." },
+            { "DistanceTransform.HasInverse", "Whether the distance transform has an inverse." },
+            { "DistanceTransform.IsAvailable", "Whether the distance transform is available for use." },
+            { "Ellipsoid.InverseFlattening", "Inverse flattening of the ellipsoid." },
+            { "Ellipsoid.IsSemiMinorComputed", "Whether the ellipsoid semi-minor axis is computed." },
+            { "Ellipsoid.Name", "Name of the ellipsoid." },
+            { "Ellipsoid.SemiMajorMetre", "Semi-major axis of the ellipsoid in metres." },
+            { "Ellipsoid.SemiMinorMetre", "Semi-minor axis of the ellipsoid in metres." },
+            { "Ellipsoid.Type", "Type of the ellipsoid." },
+            { "GeodeticCRS.Name", "Name of the associated geodetic CRS." },
+            { "GeodeticCRS.Type", "Type of the associated geodetic CRS." },
+            { "Identifiers.Count", "Number of identifiers on the original CRS." },
+            { "IsDeprecated", "Whether the CRS is deprecated." },
+            { "Name", "Name of the CRS." },
+            { "PrimeMeridian.Longitude", "Longitude of the prime meridian." },
+            { "PrimeMeridian.Name", "Name of the prime meridian." },
+            { "PrimeMeridian.UnitConversionFactor", "Conversion factor of the prime meridian longitude unit." },
+            { "PrimeMeridian.UnitName", "Name of the prime meridian longitude unit." },
+            { "Remarks", "Remarks about the CRS." },
+            { "Scope", "Intended scope of the CRS." },
+            { "Type", "Type of the CRS." },
+            { "UsageArea.Center.HasValues", "Whether the usage area center coordinates have values." },
+            { "UsageArea.Center.X", "X coordinate of the usage area center." },
+            { "UsageArea.Center.Y", "Y coordinate of the usage area center." },
+            { "UsageArea.EastLongitude", "Eastern longitude of the usage area." },
+            { "UsageArea.MaxX", "Maximum X coordinate of the usage area." },
+            { "UsageArea.MaxY", "Maximum Y coordinate of the usage area." },
+            { "UsageArea.MinX", "Minimum X coordinate of the usage area." },
+            { "UsageArea.MinY", "Minimum Y coordinate of the usage area." },
+            { "UsageArea.Name", "Name of the usage area." },
+            { "UsageArea.NorthLatitude", "Northern latitude of the usage area." },
+            { "UsageArea.SouthLatitude", "Southern latitude of the usage area." },
+            { "UsageArea.WestLongitude", "Western longitude of the usage area." }
+        };
+
         private static readonly string[] AxisPropertyNames =
         {
             "Abbreviation", "Direction", "Name", "UnitAuthName", "UnitCode",
             "UnitConversionFactor", "UnitName"
         };
 
+        private static readonly IReadOnlyDictionary<string, string> AxisPropertyDescriptions = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            { "Abbreviation", "Short label for the axis." },
+            { "Direction", "Direction in which axis values increase." },
+            { "Name", "Name of the axis." },
+            { "UnitAuthName", "Authority name of the axis unit identifier." },
+            { "UnitCode", "Code of the axis unit identifier." },
+            { "UnitConversionFactor", "Conversion factor of the axis unit to its base unit." },
+            { "UnitName", "Name of the axis unit." }
+        };
+
         private static readonly string[] IdentifierPropertyNames = { "Authority", "Code" };
+
+        private static readonly IReadOnlyDictionary<string, string> IdentifierPropertyDescriptions = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            { "Authority", "Authority that issued the CRS identifier." },
+            { "Code", "Code assigned by the authority to the CRS identifier." }
+        };
 
         private sealed class CrsOptionsInput
         {
@@ -210,7 +272,10 @@ namespace ProjExcel
             return adjusted;
         }
 
-        [ExcelFunction(Name = "PE.crs.Options", Description = "Create a CRS inspection options token")]
+        [ExcelFunction(
+            Name = "PE.crs.Options",
+            Category = "CRS - Coordinate Reference System related",
+            Description = "Create a CRS inspection options token")]
         public static string Options(
             [ExcelArgument(Name = "Normalized", Description = "Use normalized axis ordering (TRUE)")] object normalized = null,
             [ExcelArgument(Name = "PromoteTo3D", Description = "Promote the CRS to 3D (FALSE)")] object promoteTo3D = null,
@@ -237,7 +302,11 @@ namespace ProjExcel
             }
         }
 
-        [ExcelFunction(Name = "PE.crs.ListOptions", Description = "List supported CRS inspection options")]
+        [ExcelFunction(
+            Name = "PE.crs.ListOptions",
+            Category = "CRS - Coordinate Reference System related",
+            Description = "List supported CRS inspection options")]
+
         public static object[,] ListOptions()
         {
             return new object[,]
@@ -278,19 +347,6 @@ namespace ProjExcel
             }
 
             throw new ArgumentException($"Unknown property. Name: '{name}'.");
-        }
-
-        private static object[,] ListCrsPropertyNames(string[] names)
-        {
-            object[,] result = new object[names.Length + 1, 2];
-            result[0, 0] = "Index";
-            result[0, 1] = "Property name";
-            for (int i = 0; i < names.Length; i++)
-            {
-                result[i + 1, 0] = i;
-                result[i + 1, 1] = names[i];
-            }
-            return result;
         }
 
         private static object[,] TransposeCrsValues(object[,] values)
@@ -362,15 +418,29 @@ namespace ProjExcel
             return ExcelCrsValue(value, nullValueText);
         }
 
-        [ExcelFunction(Name = "PE.crs.ListCrsProperties", Description = "List accessible CRS scalar properties by name and index")]
+        [ExcelFunction(
+            Name = "PE.crs.ListCrsProperties", 
+            Category = "CRS - Coordinate Reference System related", 
+            Description = "Lists valid CRS property names and descriptions for PE.crs.Properties().")]
         public static object ListCrsProperties(
             [ExcelArgument(Name = "transpose", Description = "Transpose the list (FALSE)")] object transpose = null)
         {
-            object[,] result = ListCrsPropertyNames(CrsPropertyNames);
+            object[,] result = new object[CrsPropertyNames.Length + 1, 2];
+            result[0, 0] = "Property name";
+            result[0, 1] = "Description";
+            for (int i = 0; i < CrsPropertyNames.Length; i++)
+            {
+                result[i + 1, 0] = CrsPropertyNames[i];
+                result[i + 1, 1] = CrsPropertyDescriptions[CrsPropertyNames[i]];
+            }
+
             return Optional.Check(transpose, false) ? TransposeCrsValues(result) : result;
         }
 
-        [ExcelFunction(Name = "PE.crs.Properties", Description = "Show CRS scalar properties selected by name or index in adjacent cells")]
+        [ExcelFunction(
+            Name = "PE.crs.Properties", 
+            Category = "CRS - Coordinate Reference System related", 
+            Description = "Show CRS scalar properties selected by name or index in adjacent cells")]
         public static object Properties(
             [ExcelArgument(Name = "Crs", Description = "Single cell with EPSG:1234, EPSG code, WKT, JSON or PROJ string")] object oCrs,
             [ExcelArgument(Name = "properties", Description = "Comma-separated property names or indices; see PE.crs.ListCrsProperties()")] object properties,
@@ -410,7 +480,10 @@ namespace ProjExcel
             }
         }
 
-        [ExcelFunction(Name = "PE.crs.CoordinateMetadataProperties", Description = "Show coordinate metadata type, CRS presence, and epoch in adjacent cells")]
+        [ExcelFunction(
+            Name = "PE.crs.CoordinateMetadataProperties", 
+            Category = "CRS - Coordinate Reference System related", 
+            Description = "Show coordinate metadata type, CRS presence, and epoch in adjacent cells")]
         public static object CoordinateMetadataProperties(
             [ExcelArgument(Name = "metadata", Description = "Single coordinate metadata definition, for example ITRF2014@2025.0")] object metadata)
         {
@@ -446,7 +519,10 @@ namespace ProjExcel
             }
         }
 
-        [ExcelFunction(Name = "PE.crs.ListDistanceTransformBounds", Description = "Sample the CRS usage area and list projected extrema of the reversed distance transform")]
+        [ExcelFunction(
+            Name = "PE.crs.ListDistanceTransformBounds", 
+            Category = "CRS - Coordinate Reference System related", 
+            Description = "Sample the CRS usage area and list projected extrema of the reversed distance transform")]
         public static object ListDistanceTransformBounds(
             [ExcelArgument(Name = "Crs", Description = "Single CRS value, for example ESRI:102034")] object oCrs)
         {
@@ -525,15 +601,29 @@ namespace ProjExcel
             }
         }
 
-        [ExcelFunction(Name = "PE.crs.ListAxisProperties", Description = "List accessible CRS axis properties by name and index")]
+        [ExcelFunction(
+            Name = "PE.crs.ListAxisProperties", 
+            Category = "CRS - Coordinate Reference System related", 
+            Description = "Lists valid CRS axis property names and descriptions for PE.crs.AxisProperties().")]
         public static object ListAxisProperties(
             [ExcelArgument(Name = "transpose", Description = "Transpose the list (FALSE)")] object transpose = null)
         {
-            object[,] result = ListCrsPropertyNames(AxisPropertyNames);
+            object[,] result = new object[AxisPropertyNames.Length + 1, 2];
+            result[0, 0] = "Property name";
+            result[0, 1] = "Description";
+            for (int i = 0; i < AxisPropertyNames.Length; i++)
+            {
+                result[i + 1, 0] = AxisPropertyNames[i];
+                result[i + 1, 1] = AxisPropertyDescriptions[AxisPropertyNames[i]];
+            }
+
             return Optional.Check(transpose, false) ? TransposeCrsValues(result) : result;
         }
 
-        [ExcelFunction(Name = "PE.crs.AxisProperties", Description = "Show properties of one CRS axis in adjacent cells")]
+        [ExcelFunction(
+            Name = "PE.crs.AxisProperties", 
+            Category = "CRS - Coordinate Reference System related", 
+            Description = "Show properties of one CRS axis in adjacent cells")]
         public static object AxisProperties(
             [ExcelArgument(Name = "Crs", Description = "Single cell with EPSG:1234, EPSG code, WKT, JSON or PROJ string")] object oCrs,
             [ExcelArgument(Name = "axisIndex", Description = "Zero-based axis index")] object axisIndex,
@@ -603,15 +693,29 @@ namespace ProjExcel
             }
         }
 
-        [ExcelFunction(Name = "PE.crs.ListIdentifierProperties", Description = "List accessible CRS identifier properties by name and index")]
+        [ExcelFunction(
+            Name = "PE.crs.ListIdentifierProperties", 
+            Category = "CRS - Coordinate Reference System related", 
+            Description = "Lists valid CRS identifier property names and descriptions for PE.crs.IdentifierProperties().")]
         public static object ListIdentifierProperties(
             [ExcelArgument(Name = "transpose", Description = "Transpose the list (FALSE)")] object transpose = null)
         {
-            object[,] result = ListCrsPropertyNames(IdentifierPropertyNames);
+            object[,] result = new object[IdentifierPropertyNames.Length + 1, 2];
+            result[0, 0] = "Property name";
+            result[0, 1] = "Description";
+            for (int i = 0; i < IdentifierPropertyNames.Length; i++)
+            {
+                result[i + 1, 0] = IdentifierPropertyNames[i];
+                result[i + 1, 1] = IdentifierPropertyDescriptions[IdentifierPropertyNames[i]];
+            }
+
             return Optional.Check(transpose, false) ? TransposeCrsValues(result) : result;
         }
 
-        [ExcelFunction(Name = "PE.crs.IdentifierProperties", Description = "Show properties of one CRS identifier in adjacent cells")]
+        [ExcelFunction(
+            Name = "PE.crs.IdentifierProperties", 
+            Category = "CRS - Coordinate Reference System related", 
+            Description = "Show properties of one CRS identifier in adjacent cells")]
         public static object IdentifierProperties(
             [ExcelArgument(Name = "Crs", Description = "Single cell with EPSG:1234, EPSG code, WKT, JSON or PROJ string")] object oCrs,
             [ExcelArgument(Name = "identifierIndex", Description = "Zero-based identifier index")] object identifierIndex,
@@ -666,7 +770,10 @@ namespace ProjExcel
             }
         }
 
-        [ExcelFunction(Name = "PE.crs.ToString", Description = "Create a PROJ, WKT or JSON string representation of a CRS")]
+        [ExcelFunction(
+            Name = "PE.crs.ToString", 
+            Category = "CRS - Coordinate Reference System related", 
+            Description = "Create a PROJ, WKT or JSON string representation of a CRS")]
         public static object ToString(
             [ExcelArgument(Name = "Crs", Description = "Single cell with EPSG:1234, an EPSG code, WKT, JSON or PROJ string")] object oCrs,
             [ExcelArgument(Name = "stringFormat", Description = "Proj, Wkt or Json (Proj)")] object stringFormat,
@@ -724,6 +831,7 @@ namespace ProjExcel
 
         [ExcelFunction(
             Name = "PE.crs.EuclideanArea",
+            Category = "CRS - Coordinate Reference System related",
             Description = "Gets Euclidean area defined by 3 or more points in a Projected or Engineering CRS, ignoring elevation differences"
             )]
         public static object EuclideanArea(
@@ -814,6 +922,7 @@ namespace ProjExcel
 
         [ExcelFunction(
             Name = "PE.crs.EuclideanDistance",
+            Category = "CRS - Coordinate Reference System related",
             Description = "Gets Euclidean distance between two points (or between multiple points in a poly-line), defined in a Projected or Engineering CRS, ignoring elevation differences"
             )]
         public static object EuclideanDistance(
@@ -903,6 +1012,7 @@ namespace ProjExcel
 
         [ExcelFunction(
             Name = "PE.crs.EuclideanDistanceZ",
+            Category = "CRS - Coordinate Reference System related",
             Description = "Gets Euclidean distance between two points (or between multiple points in a poly-line), defined in a Projected or Engineering CRS, honoring elevation differences"
             )]
         public static object EuclideanDistanceZ(
@@ -1022,6 +1132,7 @@ namespace ProjExcel
 
         [ExcelFunction(
             Name = "PE.crs.GeodesicArea",
+            Category = "CRS - Coordinate Reference System related",
             Description = "Gets surface area defined by multiple (at least 3) points in a polygon defined in a Coordinate Reference System"
             )]
         public static object GeodesicArea(
@@ -1091,6 +1202,7 @@ namespace ProjExcel
 
         [ExcelFunction(
             Name = "PE.crs.GeodesicDistance",
+            Category = "CRS - Coordinate Reference System related",
             Description = "Gets geodesic distance between two points (or between multiple points in a poly-line), defined in a Coordinate Reference System, ignoring elevation differences"
             )]
         public static object GeodesicDistance(
@@ -1186,6 +1298,7 @@ namespace ProjExcel
 
         [ExcelFunction(
             Name = "PE.crs.GeodesicDistanceZ",
+            Category = "CRS - Coordinate Reference System related",
             Description = "Gets geodesic distance between two points (or between multiple points in a poly-line), defined in a Coordinate Reference System, honoring elevation differences"
             )]
         public static object GeodesicDistanceZ(
@@ -1281,6 +1394,7 @@ namespace ProjExcel
 
         [ExcelFunction(
             Name = "PE.crs.IsEquivalentTo",
+            Category = "CRS - Coordinate Reference System related",
             Description = "Confirms whether two different CRSs are equivalent"
             )]
         public static object IsEquivalentTo(
@@ -1318,6 +1432,7 @@ namespace ProjExcel
 
         [ExcelFunction(
             Name = "PE.crs.IsEquivalentToRelaxed",
+            Category = "CRS - Coordinate Reference System related",
             Description = "Confirms whether two different CRSs are equivalent with the axes in any order"
             )]
         public static object IsEquivalentToRelaxed(

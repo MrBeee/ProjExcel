@@ -208,11 +208,17 @@ namespace ProjExcel
 
         internal static int ParseOutputFormatString(object value)
         {
-            string output = Convert.ToString(value);
+            if (value == null || value == DBNull.Value || value == Type.Missing ||
+                value is ExcelMissing || value is ExcelEmpty)
+                return 0;
+
+            if (!(value is string output))
+                throw new ArgumentException("Format must be None, Proj, Wkt, or Json.");
 
             if (string.IsNullOrWhiteSpace(output))
                 return 0;
 
+            output = output.Trim();
             if (string.Equals(output, "None", StringComparison.OrdinalIgnoreCase))
                 return 0;
 
@@ -225,7 +231,7 @@ namespace ProjExcel
             if (string.Equals(output, "Json", StringComparison.OrdinalIgnoreCase))
                 return 3;
 
-            return 0;
+            throw new ArgumentException($"Invalid output format '{output}'. Expected None, Proj, Wkt, or Json.");
         }
 
         private static int ParseTransformStringFormat(object value)
@@ -285,7 +291,32 @@ namespace ProjExcel
             "UsageArea"
         };
 
-        [ExcelFunction(Name = "PE.trf.ListTransformProperties", Description = "List accessible coordinate transform properties by name and index")]
+        private static readonly IReadOnlyDictionary<string, string> TransformPropertyDescriptions = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            { "Accuracy", "Reported transform accuracy, or the null replacement when unavailable." },
+            { "Context", "PROJ context log level, endpoint URL, and network setting as text." },
+            { "Count", "Number of transform candidates, or 1 for a single transform or step." },
+            { "GridUsages", "Number of grid usages in the selected transform." },
+            { "HasBallParkTransformation", "Whether the transform includes a ballpark transformation." },
+            { "HasInverse", "Whether the transform has an inverse." },
+            { "Identifier", "Primary AUTHORITY:CODE identifier, or step identifiers for a pipeline." },
+            { "Identifiers", "AUTHORITY:CODE identifiers separated by |, or the null replacement when absent." },
+            { "IsAvailable", "Whether the transform is available for use." },
+            { "MethodName", "Name of the transformation method." },
+            { "Name", "Name of the transform." },
+            { "Parameters", "Transform parameter summaries separated by |; use ListTransformParameters for details." },
+            { "Remarks", "Remarks about the transform." },
+            { "Scope", "Intended scope of the transform." },
+            { "SourceCRS", "Name of the source coordinate reference system." },
+            { "TargetCRS", "Name of the target coordinate reference system." },
+            { "Type", "Type of the transform." },
+            { "UsageArea", "Usage area name, bounds, and center as semicolon-separated text." }
+        };
+
+        [ExcelFunction(
+            Name = "PE.trf.ListTransformProperties",
+            Category = "TRF - Coordinate transform related",
+            Description = "Lists valid property names and descriptions for transform property accessors.")]
         public static object ListTransformProperties(
             [ExcelArgument(Name = "transpose", Description = "Option to transpose the list. Default = FALSE")] object transpose = null)
         {
@@ -308,18 +339,21 @@ namespace ProjExcel
             }
 
             object[,] result = new object[TransformPropertyNames.Length + 1, 2];
-            result[0, 0] = "Index";
-            result[0, 1] = "Property name";
+            result[0, 0] = "Property name";
+            result[0, 1] = "Description";
             for (int i = 0; i < TransformPropertyNames.Length; i++)
             {
-                result[i + 1, 0] = i;
-                result[i + 1, 1] = TransformPropertyNames[i];
+                result[i + 1, 0] = TransformPropertyNames[i];
+                result[i + 1, 1] = TransformPropertyDescriptions[TransformPropertyNames[i]];
             }
 
             return bTranspose ? TransposeObjectArray(result) : result;
         }
 
-        [ExcelFunction(Name = "PE.trf.ListContextSettings", Description = "List default or token-overridden PROJ context settings")]
+        [ExcelFunction(
+            Name = "PE.trf.ListContextSettings",
+            Category = "TRF - Coordinate transform related",
+            Description = "List default or token-overridden PROJ context settings")]
         public static object ListContextSettings(
             [ExcelArgument(Name = "transformOptions", Description = "Optional token from PE.trf.OptionsEx() (blank = defaults)")] object options = null,
             [ExcelArgument(Name = "transpose", Description = "Option to transpose the list. Default = FALSE")] object transpose = null)
@@ -337,7 +371,7 @@ namespace ProjExcel
 
                 object[,] result = new object[,]
                 {
-                    { "Setting", "Value" },
+                    { "ContextSetting", "Value" },
                     { "EnableNetworkConnections", values.EnableNetworkConnections ?? defaults.EnableNetworkConnections },
                     { "EnableGridCache", values.EnableGridCache ?? defaults.EnableGridCache },
                     { "GridCacheSizeMb", values.GridCacheSizeMb ?? defaults.GridCacheSizeMb },
@@ -354,7 +388,10 @@ namespace ProjExcel
             }
         }
 
-        [ExcelFunction(Name = "PE.trf.Properties", Description = "Show transform properties selected by index or name in a row")]
+        [ExcelFunction(
+            Name = "PE.trf.Properties",
+            Category = "TRF - Coordinate transform related",
+            Description = "Show transform properties selected by index or name in a row")]
         public static object Properties(
             [ExcelArgument(Name = "sourceCrs", Description = "Source CRS (or transform description)")] object SourceCrs,
             [ExcelArgument(Name = "targetCrs", Description = "Target CRS (leave empty for transform)")] object TargetCrs,
@@ -405,7 +442,10 @@ namespace ProjExcel
             }
         }
 
-        [ExcelFunction(Name = "PE.trf.ListUsageAreaProperties", Description = "List the selected transform's usage area properties")]
+        [ExcelFunction(
+            Name = "PE.trf.ListUsageAreaProperties",
+            Category = "TRF - Coordinate transform related",
+            Description = "Lists usage-area property values for the selected transform.")]
         public static object ListUsageAreaProperties(
             [ExcelArgument(Name = "sourceCrs", Description = "Source CRS (or transform description)")] object SourceCrs,
             [ExcelArgument(Name = "targetCrs", Description = "Target CRS (leave empty for transform)")] object TargetCrs,
@@ -444,7 +484,10 @@ namespace ProjExcel
             }
         }
 
-        [ExcelFunction(Name = "PE.trf.UsageAreaProperties", Description = "Show selected transform usage area properties by name in a row")]
+        [ExcelFunction(
+            Name = "PE.trf.UsageAreaProperties",
+            Category = "TRF - Coordinate transform related",
+            Description = "Show selected transform usage area properties by name in a row")]
         public static object UsageAreaProperties(
             [ExcelArgument(Name = "sourceCrs", Description = "Source CRS (or transform description)")] object SourceCrs,
             [ExcelArgument(Name = "targetCrs", Description = "Target CRS (leave empty for transform)")] object TargetCrs,
@@ -505,7 +548,10 @@ namespace ProjExcel
             }
         }
 
-        [ExcelFunction(Name = "PE.trf.ListTransforms", Description = "Create a list of available transforms between source and target CRS")]
+        [ExcelFunction(
+            Name = "PE.trf.ListTransforms",
+            Category = "TRF - Coordinate transform related",
+            Description = "Create a list of available transforms between source and target CRS")]
         public static object ListTransforms(
             [ExcelArgument(Name = "sourceCrs", Description = "Source CRS (or transform description)")] object SourceCrs,
             [ExcelArgument(Name = "targetCrs", Description = "Target CRS (leave empty for transform)")] object TargetCrs,
@@ -552,7 +598,10 @@ namespace ProjExcel
             }
         }
 
-        [ExcelFunction(Name = "PE.trf.ToString", Description = "Create a string representation of a coordinate transform")]
+        [ExcelFunction(
+            Name = "PE.trf.ToString",
+            Category = "TRF - Coordinate transform related",
+            Description = "Create a string representation of a coordinate transform")]
         public static object ToString(
             [ExcelArgument(Name = "sourceCrs", Description = "Source CRS (or transform description)")] object SourceCrs,
             [ExcelArgument(Name = "targetCrs", Description = "Target CRS (leave empty for transform)")] object TargetCrs,
@@ -580,7 +629,10 @@ namespace ProjExcel
             }
         }
 
-        [ExcelFunction(Name = "PE.trf.ToStringReversed", Description = "Create a string representation of the inverse coordinate transform")]
+        [ExcelFunction(
+            Name = "PE.trf.ToStringReversed",
+            Category = "TRF - Coordinate transform related",
+            Description = "Create a string representation of the inverse coordinate transform")]
         public static object ToStringReversed(
             [ExcelArgument(Name = "sourceCrs", Description = "Source CRS (or transform description)")] object SourceCrs,
             [ExcelArgument(Name = "targetCrs", Description = "Target CRS (leave empty for transform)")] object TargetCrs,
@@ -614,7 +666,10 @@ namespace ProjExcel
 
 
 
-        [ExcelFunction(Name = "PE.trf.ListIdentifiers", Description = "List identifiers of the selected transform candidate")]
+        [ExcelFunction(
+            Name = "PE.trf.ListIdentifiers",
+            Category = "TRF - Coordinate transform related",
+            Description = "List identifiers of the selected transform candidate")]
         public static object ListIdentifiers(
             [ExcelArgument(Name = "sourceCrs", Description = "Source CRS (or transform description)")] object SourceCrs,
             [ExcelArgument(Name = "targetCrs", Description = "Target CRS (leave empty for transform)")] object TargetCrs,
@@ -688,7 +743,10 @@ namespace ProjExcel
             }
         }
 
-        [ExcelFunction(Name = "PE.trf.ListTransformParameters", Description = "List parameters of the selected transform and its steps")]
+        [ExcelFunction(
+            Name = "PE.trf.ListTransformParameters",
+            Category = "TRF - Coordinate transform related",
+            Description = "List parameters of the selected transform and its steps")]
         public static object ListTransformParameters(
             [ExcelArgument(Name = "sourceCrs", Description = "Source CRS (or transform description)")] object SourceCrs,
             [ExcelArgument(Name = "targetCrs", Description = "Target CRS (leave empty for transform)")] object TargetCrs,
@@ -715,7 +773,10 @@ namespace ProjExcel
             }
         }
 
-        [ExcelFunction(Name = "PE.trf.ListTransformSteps", Description = "List the steps in the transform (pipeline) from source CRS to target CRS")]
+        [ExcelFunction(
+            Name = "PE.trf.ListTransformSteps",
+            Category = "TRF - Coordinate transform related",
+            Description = "List the steps in the transform (pipeline) from source CRS to target CRS")]
         public static object ListTransformSteps(
             [ExcelArgument(Name = "sourceCrs", Description = "Source CRS (or transform description)")] object SourceCrs,
             [ExcelArgument(Name = "targetCrs", Description = "Target CRS (leave empty for transform)")] object TargetCrs,
@@ -746,7 +807,10 @@ namespace ProjExcel
             }
         }
 
-        [ExcelFunction(Name = "PE.trf.ListTransformOperations", Description = "List the PROJ operations in a selected coordinate transform")]
+        [ExcelFunction(
+            Name = "PE.trf.ListTransformOperations",
+            Category = "TRF - Coordinate transform related",
+            Description = "List the PROJ operations in a selected coordinate transform")]
         public static object ListTransformOperations(
             [ExcelArgument(Name = "sourceCrs", Description = "Source CRS (or transform description)")] object SourceCrs,
             [ExcelArgument(Name = "targetCrs", Description = "Target CRS (or null/empty)")] object TargetCrs,
@@ -798,7 +862,10 @@ namespace ProjExcel
             }
         }
 
-        [ExcelFunction(Name = "PE.trf.StepCount", Description = "Number of steps in the transform (pipeline) from source CRS to target CRS")]
+        [ExcelFunction(
+            Name = "PE.trf.StepCount",
+            Category = "TRF - Coordinate transform related",
+            Description = "Number of steps in the transform (pipeline) from source CRS to target CRS")]
         public static object StepCount(
             [ExcelArgument(Name = "sourceCrs", Description = "Source CRS (or transform description)")] object SourceCrs,
             [ExcelArgument(Name = "targetCrs", Description = "Target CRS (leave empty for transform)")] object TargetCrs,
@@ -823,7 +890,10 @@ namespace ProjExcel
             }
         }
 
-        [ExcelFunction(Name = "PE.trf.StepProperties", Description = "Properties of step-N in the transform (pipeline) from source CRS to target CRS")]
+        [ExcelFunction(
+            Name = "PE.trf.StepProperties",
+            Category = "TRF - Coordinate transform related",
+            Description = "Properties of step-N in the transform (pipeline) from source CRS to target CRS")]
         public static object StepProperties(
             [ExcelArgument(Name = "sourceCrs", Description = "Source CRS (or transform description)")] object SourceCrs,
             [ExcelArgument(Name = "targetCrs", Description = "Target CRS (leave empty for transform)")] object TargetCrs,
@@ -881,7 +951,10 @@ namespace ProjExcel
             }
         }
 
-        [ExcelFunction(Name = "PE.trf.ListStepParameters", Description = "List parameters of a step in the selected transform")]
+        [ExcelFunction(
+            Name = "PE.trf.ListStepParameters",
+            Category = "TRF - Coordinate transform related",
+            Description = "List parameters of a step in the selected transform")]
         public static object ListStepParameters(
             [ExcelArgument(Name = "sourceCrs", Description = "Source CRS (or transform description)")] object SourceCrs,
             [ExcelArgument(Name = "targetCrs", Description = "Target CRS (leave empty for transform)")] object TargetCrs,
@@ -914,7 +987,10 @@ namespace ProjExcel
             }
         }
 
-        [ExcelFunction(Name = "PE.trf.ListTransformGrids", Description = "List grids used by the selected transform. Valid properties: Name, FullName, IsAvailable")]
+        [ExcelFunction(
+            Name = "PE.trf.ListTransformGrids",
+            Category = "TRF - Coordinate transform related",
+            Description = "List grids used by the selected transform. Valid properties: Name, FullName, IsAvailable")]
         public static object ListTransformGrids(
             [ExcelArgument(Name = "sourceCrs", Description = "Source CRS (or transform description)")] object SourceCrs,
             [ExcelArgument(Name = "targetCrs", Description = "Target CRS (or null/empty)")] object TargetCrs,
@@ -943,19 +1019,19 @@ namespace ProjExcel
 
                     List<GridUsage> grids = GetTransformGrids(selectedTransform);
 
-                    object[,] result = new object[grids.Count + 1, selectedProperties.Length + 1];
+                    object[,] result = new object[selectedProperties.Length + 1, grids.Count + 1];
                     result[0, 0] = "Grid Number";
                     for (int propertyIndex = 0; propertyIndex < selectedProperties.Length; propertyIndex++)
-                        result[0, propertyIndex + 1] = GridPropertyNames.First(name => string.Equals(name, selectedProperties[propertyIndex], StringComparison.OrdinalIgnoreCase));
+                        result[propertyIndex + 1, 0] = GridPropertyNames.First(name => string.Equals(name, selectedProperties[propertyIndex], StringComparison.OrdinalIgnoreCase));
 
                     for (int gridIndex = 0; gridIndex < grids.Count; gridIndex++)
                     {
                         GridUsage grid = grids[gridIndex];
-                        result[gridIndex + 1, 0] = gridIndex;
+                        result[0, gridIndex + 1] = gridIndex;
                         for (int propertyIndex = 0; propertyIndex < selectedProperties.Length; propertyIndex++)
                         {
                             int index = Array.FindIndex(GridPropertyNames, name => string.Equals(name, selectedProperties[propertyIndex], StringComparison.OrdinalIgnoreCase));
-                            result[gridIndex + 1, propertyIndex + 1] = GetGridPropertyValue(grid, index, nullValueText);
+                            result[propertyIndex + 1, gridIndex + 1] = GetGridPropertyValue(grid, index, nullValueText);
                         }
                     }
 
@@ -968,7 +1044,10 @@ namespace ProjExcel
             }
         }
 
-        [ExcelFunction(Name = "PE.trf.GridProperties", Description = "Properties of grid-N in the selected transform. Valid properties: Name, FullName, IsAvailable")]
+        [ExcelFunction(
+            Name = "PE.trf.GridProperties",
+            Category = "TRF - Coordinate transform related",
+            Description = "Properties of grid-N in the selected transform. Valid properties: Name, FullName, IsAvailable")]
         public static object GridProperties(
             [ExcelArgument(Name = "sourceCrs", Description = "Source CRS (or transform description)")] object SourceCrs,
             [ExcelArgument(Name = "targetCrs", Description = "Target CRS (or null/empty)")] object TargetCrs,
@@ -1345,7 +1424,10 @@ namespace ProjExcel
             }
         }
 
-        [ExcelFunction(Name = "PE.trf.Apply", Description = "Forward transform of one or more a point(s) from source CRS to target CRS", IsExceptionSafe = false)]
+        [ExcelFunction(
+            Name = "PE.trf.Apply",
+            Category = "TRF - Coordinate transform related",
+            Description = "Forward transform of one or more a point(s) from source CRS to target CRS", IsExceptionSafe = false)]
         public static object Apply(
             [ExcelArgument(Name = "sourceCrs", Description = "Source CRS (or transform description)")] object SourceCrs,
             [ExcelArgument(Name = "targetCrs", Description = "Target CRS (leave empty for transform)")] object TargetCrs,
@@ -1357,7 +1439,10 @@ namespace ProjExcel
             return ApplyCore(SourceCrs, TargetCrs, x, y, options, false);
         }
 
-        [ExcelFunction(Name = "PE.trf.ApplyReversed", Description = "Reversed transform of one or more a point(s) from source CRS to target CRS", IsExceptionSafe = false)]
+        [ExcelFunction(
+            Name = "PE.trf.ApplyReversed",
+            Category = "TRF - Coordinate transform related",
+            Description = "Reversed transform of one or more a point(s) from source CRS to target CRS", IsExceptionSafe = false)]
         public static object ApplyReversed(
             [ExcelArgument(Name = "sourceCrs", Description = "Source CRS (or transform description)")] object SourceCrs,
             [ExcelArgument(Name = "targetCrs", Description = "Target CRS (leave empty for transform)")] object TargetCrs,
@@ -1465,7 +1550,10 @@ namespace ProjExcel
         }
 
 
-        [ExcelFunction(Name = "PE.trf.ApplyEx", Description = "Forward transform of one or more 2D/3D/4D points from source CRS to target CRS", IsExceptionSafe = false)]
+        [ExcelFunction(
+            Name = "PE.trf.ApplyEx",
+            Category = "TRF - Coordinate transform related",
+            Description = "Forward transform of one or more 2D/3D/4D points from source CRS to target CRS", IsExceptionSafe = false)]
         public static object ApplyEx(
             [ExcelArgument(Name = "sourceCrs", Description = "Source CRS (or transform description)")] object SourceCrs,
             [ExcelArgument(Name = "targetCrs", Description = "Target CRS (leave empty for transform)")] object TargetCrs,
@@ -1476,7 +1564,10 @@ namespace ProjExcel
             return ApplyExCore(SourceCrs, TargetCrs, xyzt, options, false);
         }
 
-        [ExcelFunction(Name = "PE.trf.ApplyReversedEx", Description = "Reversed transform of one or more 2D/3D/4D points from source CRS to target CRS", IsExceptionSafe = false)]
+        [ExcelFunction(
+            Name = "PE.trf.ApplyReversedEx",
+            Category = "TRF - Coordinate transform related",
+            Description = "Reversed transform of one or more 2D/3D/4D points from source CRS to target CRS", IsExceptionSafe = false)]
         public static object ApplyReversedEx(
             [ExcelArgument(Name = "sourceCrs", Description = "Source CRS (or transform description)")] object SourceCrs,
             [ExcelArgument(Name = "targetCrs", Description = "Target CRS (leave empty for transform)")] object TargetCrs,
@@ -1624,7 +1715,10 @@ namespace ProjExcel
             }
         }
 
-        [ExcelFunction(Name = "PE.trf.Roundtrip", Description = "Get the cumulative error of N transform roundtrips", IsExceptionSafe = false)]
+        [ExcelFunction(
+            Name = "PE.trf.Roundtrip",
+            Category = "TRF - Coordinate transform related",
+            Description = "Get the cumulative error of N transform roundtrips", IsExceptionSafe = false)]
         public static object Roundtrip(
             [ExcelArgument(Name = "sourceCrs", Description = "Source CRS (or transform description)")] object SourceCrs,
             [ExcelArgument(Name = "targetCrs", Description = "Target CRS (leave empty for transform)")] object TargetCrs,

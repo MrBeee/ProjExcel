@@ -34,7 +34,10 @@ namespace ProjExcel
         /// </summary>
         /// <param name="name"></param>
         /// <returns></returns>
-        [ExcelFunction(Name = "PE.tst.SayHello", Description = "Test Excel-DNA library")]
+        [ExcelFunction(
+            Name = "PE.tst.SayHello", 
+            Category = "TST - To test the Excel-DNA Add-in",
+            Description = "Test Excel-DNA library")]
         public static string SayHello(
             [ExcelArgument(Name = "name", Description = "The name to greet")] string name)
         {
@@ -44,7 +47,10 @@ namespace ProjExcel
         /// <summary>
         /// Verification that SharpProj is initialized correctly and can be used for coordinate transformations.
         /// </summary>
-        [ExcelFunction(Name = "PE.tst.TestProj", Description = "Test SharpProj initialization")]
+        [ExcelFunction(
+            Name = "PE.tst.TestProj", 
+            Category = "TST - To test the Excel-DNA Add-in",
+            Description = "Test SharpProj initialization")]
         public static string TestProj()
         {
             using (var ctx = ProjService.Default.CreateContext())
@@ -58,7 +64,10 @@ namespace ProjExcel
         /// </summary>
         /// 
 
-        [ExcelFunction(Name = "PE.tst.TestProjCdnAccess", Description = "Test PROJ CDN access")]
+        [ExcelFunction(
+            Name = "PE.tst.TestProjCdnAccess", 
+            Category = "TST - To test the Excel-DNA Add-in",
+            Description = "Test PROJ CDN access")]
         public static string TestProjCdnAccess()
         {
             try
@@ -76,7 +85,10 @@ namespace ProjExcel
             }
         }
 
-        [ExcelFunction(Name = "PE.tst.TestProjCdnAccess2", Description = "Test PROJ CDN access via HttpWebRequest")]
+        [ExcelFunction(
+            Name = "PE.tst.TestProjCdnAccess2", 
+            Category = "TST - To test the Excel-DNA Add-in",
+            Description = "Test PROJ CDN access via HttpWebRequest")]
         public static string TestProjCdnAccess2()
         {
             try
@@ -94,7 +106,10 @@ namespace ProjExcel
             }
         }
 
-        [ExcelFunction(Name = "PE.tst.TestProjCdnRaw", Description = "Test raw access to Proj cdn online")]
+        [ExcelFunction(
+            Name = "PE.tst.TestProjCdnRaw", 
+            Category = "TST - To test the Excel-DNA Add-in",
+            Description = "Test raw access to Proj cdn online")]
         public static string TestProjCdnRaw()
         {
             try
@@ -115,7 +130,10 @@ namespace ProjExcel
             }
         }
 
-        [ExcelFunction(Name = "PE.tst.TestTls12", Description = "Test Tls12 for online grid access")]
+        [ExcelFunction(
+            Name = "PE.tst.TestTls12", 
+            Category = "TST - To test the Excel-DNA Add-in",
+            Description = "Test Tls12 for online grid access")]
         public static string TestTls12()
         {
             try
@@ -138,7 +156,10 @@ namespace ProjExcel
 
 
 
-        [ExcelFunction(Name = "PE.tst.TestDefaultValues", Description = "Example with Excel-friendly optional arguments")]
+        [ExcelFunction(
+            Name = "PE.tst.TestDefaultValues", 
+            Category = "TST - To test the Excel-DNA Add-in",
+            Description = "Example with Excel-friendly optional arguments")]
         public static object TestDefaultValues(
             [ExcelArgument(Name = "x", Description = "Required value")] double x,
             [ExcelArgument(Name = "scale", Description = "Optional scale")] object scale,
