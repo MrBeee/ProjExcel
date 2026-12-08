@@ -27,6 +27,18 @@ ProjExcel/bin/x86/Release/*
 !ProjExcel/bin/x64/Release/*.xll
 !ProjExcel/bin/x86/Debug/*.xll
 !ProjExcel/bin/x86/Release/*.xll
+!ProjExcel/bin/x64/Debug/SharpProj.dll
+!ProjExcel/bin/x64/Release/SharpProj.dll
+!ProjExcel/bin/x86/Debug/SharpProj.dll
+!ProjExcel/bin/x86/Release/SharpProj.dll
+!ProjExcel/bin/x64/Debug/proj.db
+!ProjExcel/bin/x64/Release/proj.db
+!ProjExcel/bin/x86/Debug/proj.db
+!ProjExcel/bin/x86/Release/proj.db
+!ProjExcel/bin/x64/Debug/proj.ini
+!ProjExcel/bin/x64/Release/proj.ini
+!ProjExcel/bin/x86/Debug/proj.ini
+!ProjExcel/bin/x86/Release/proj.ini
 
 # Test output
 [Tt]est[Rr]esult*/

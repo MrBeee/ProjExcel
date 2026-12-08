@@ -19,7 +19,7 @@ Note that **SharpProj** is the **core package** for the Add-in as it makes the [
 
 > [!NOTE]
 >
-> **[PROJ](https://proj.org/en/stable/index.html)** is a generic coordinate transformation software that transforms geospatial coordinates from one coordinate reference system (CRS) to another. This includes cartographic projections as well as geodetic transformations PROJ is released under the [X/MIT open source license](https://proj.org/en/stable/about.html#license).
+> **[PROJ](https://proj.org/en/stable/index.html)** is a generic coordinate transformation software that transforms geospatial coordinates from one coordinate reference system (CRS) to another. This includes cartographic projections as well as geodetic transformations. PROJ is released under the [X/MIT open source license](https://proj.org/en/stable/about.html#license).
 >
 > PROJ started purely as a cartography application letting users convert geodetic coordinates into projected coordinates using a number of different cartographic projections. Over the years, as the need has become apparent, support for datum shifts has worked its way into PROJ as well. Today PROJ supports more than a hundred different map projections and can transform coordinates between datums using all but the most obscure geodetic techniques. 
 >
@@ -33,7 +33,11 @@ Note that **SharpProj** is the **core package** for the Add-in as it makes the [
 
 #### 2	Excel UDFs
 
-> The UDFs are categorized using a naming convention consisting of three characters; **crs** stands for coordinate reference system functions,  **deg** stands for angle conversion functions, **trf** stands for coordinate transform functions
+> The UDFs are categorized using a naming convention consisting of three characters. There are seven such categories: 
+>
+> 1. **`crs`** stands for coordinate reference system functions,  
+> 2. **`deg`** stands for angle conversion functions, 
+> 3. **`trf`**stands for coordinate transform functions
 
 ##### crs - coordinate reference system functions
 
@@ -54,6 +58,8 @@ Note that **SharpProj** is the **core package** for the Add-in as it makes the [
 ### 
 
 #### 3	Installation
+
+The packed XLL is not a standalone file: copy the matching `SharpProj.dll`, `proj.db`, and `proj.ini` from the same `ProjExcel/bin/x64/Release` or `ProjExcel/bin/x86/Release` directory alongside it. Use the x64 output for 64-bit Excel and the x86 output for 32-bit Excel; do not mix the two `SharpProj.dll` versions. `MathNet.Numerics.dll` and the add-in's managed code are included in the packed XLL.
 
 To install the `ProjExcel` add-in, follow these steps:
 
