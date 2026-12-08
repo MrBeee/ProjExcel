@@ -591,8 +591,8 @@ namespace ProjExcel
                 { "CandidateIndex", "Zero-based index of the selected transform candidate (default 0)." },
                 { "DemoteSourceTo2D", "Demote the source CRS to 2D before selecting a transform (default FALSE); requires a source/target CRS pair. Drops the vertical component, not a height conversion; incompatible with PromoteSourceTo3D." },
                 { "EastLongitude", "Eastern longitude of the area of interest; supply all four area coordinates together." },
-                { "EnableGridCache", "Enable caching of downloaded grids via PE.trf.OptionsEx() (default from PROJ settings)." },
-                { "EnableNetworkConnections", "Allow online grid downloads via PE.trf.OptionsEx() (default from PROJ settings)." },
+                { "EnableGridCache", "Enable caching of downloaded grids via PE.trf.OptionsEx() (default: current ProjExcel setting, initially TRUE)." },
+                { "EnableNetworkConnections", "Allow online grid downloads via PE.trf.OptionsEx() (default: current ProjExcel setting, initially TRUE)." },
                 { "EndpointUrl", "PROJ network endpoint URL set via PE.trf.OptionsEx()." },
                 { "ForceOver", "Allow longitude values outside the usual range when transforming (default FALSE)." },
                 { "GridCachePath", "Grid cache file path set via PE.trf.OptionsEx()." },
@@ -745,8 +745,8 @@ namespace ProjExcel
             Description = "Adds PROJ context settings to a transform options token")]
         public static string OptionsEx(
             [ExcelArgument(Name = "transformOptions", Description = "Cell containing output from PE.trf.Options()  (blank = defaults)")] object transformOptions = null,
-            [ExcelArgument(Name = "EnableNetworkConnections", Description = "Allow online grid access (default: TRUE)")] object enableNetworkConnections = null,
-            [ExcelArgument(Name = "EnableGridCache", Description = "Cache downloaded grids (default: TRUE)")] object enableGridCache = null,
+            [ExcelArgument(Name = "EnableNetworkConnections", Description = "Allow online grid access (default: current ProjExcel setting, initially TRUE)")] object enableNetworkConnections = null,
+            [ExcelArgument(Name = "EnableGridCache", Description = "Cache downloaded grids (default: current ProjExcel setting, initially TRUE)")] object enableGridCache = null,
             [ExcelArgument(Name = "GridCacheSizeMb", Description = "Grid cache size in MB (default: 300)")] object gridCacheSizeMb = null,
             [ExcelArgument(Name = "GridCacheTtlSeconds", Description = "Grid cache lifetime in seconds (default: 86400)")] object gridCacheTtlSeconds = null,
             [ExcelArgument(Name = "EndpointUrl", Description = "PROJ network endpoint (default: https://cdn.proj.org)")] object endpointUrl = null,
