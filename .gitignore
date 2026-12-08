@@ -6,12 +6,27 @@
 *.sln.docstates
 
 # Build output
-[Bb]in/
+[Bb]in/**
 [Oo]bj/
 [Dd]ebug/
 [Rr]elease/
 x64/
 x86/
+!ProjExcel/bin/
+!ProjExcel/bin/x64/
+!ProjExcel/bin/x86/
+!ProjExcel/bin/x64/Debug/
+!ProjExcel/bin/x64/Release/
+!ProjExcel/bin/x86/Debug/
+!ProjExcel/bin/x86/Release/
+ProjExcel/bin/x64/Debug/*
+ProjExcel/bin/x64/Release/*
+ProjExcel/bin/x86/Debug/*
+ProjExcel/bin/x86/Release/*
+!ProjExcel/bin/x64/Debug/*.xll
+!ProjExcel/bin/x64/Release/*.xll
+!ProjExcel/bin/x86/Debug/*.xll
+!ProjExcel/bin/x86/Release/*.xll
 
 # Test output
 [Tt]est[Rr]esult*/
