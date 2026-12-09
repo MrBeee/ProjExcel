@@ -22,7 +22,7 @@ The three managed .NET libraries have been packed in the Excel extension itself 
 - proj.db
 - proj.ini
 
-Note that **SharpProj** is the **core package** for the Add-in as it makes the [proj library](https://proj.org/index.html) (*written in C/C++*) accessible from managed code (C#). This is crucial as the Excel DNA library (*that creates the UDFs*) has been written in C#. 
+Note that **SharpProj** is the **core package** for the Add-in as it makes the [proj library](https://proj.org/index.html) (*written in C/C++*) accessible from managed code (C#). This translation from native code to managed code is essential, as the Excel DNA library (*that creates the UDFs*) has been written in C#. 
 
 > [!NOTE]
 >
