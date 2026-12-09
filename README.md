@@ -15,7 +15,7 @@ ProjExcel is made available under the [ZLib license](License.md).   It depends o
 | [ExcelDna](https://github.com/Excel-DNA/ExcelDna).IntelliSense | Managed .NET   | 1.10.0-preview5 |     ZLIB     |
 | [MathNet](https://numerics.mathdotnet.com/).Numeric          | Managed .NET   | 6.0.0.0         |     MIT      |
 
-The three managed .NET libraries can be packaged in the Excel extension itself (called `ProjExcel-AddIn-packed.xll` and  `ProjExcel-AddIn64-packed.xll` for the 64-bit version).  SharpProj is a mixed mode (C++/CLI) assembly, that requires access to the native proj code (`proj.db` and `proj.ini`). So for the Add-in to function, the end user needs to have access to:
+The three managed .NET libraries have been packed in the Excel extension itself (called `ProjExcel-AddIn-packed.xll` and  `ProjExcel-AddIn64-packed.xll` for the 64-bit version).  SharpProj is a mixed mode (C++/CLI) assembly, that requires access to the native proj code (`proj.db` and `proj.ini`). So for the Add-in to function, the end user needs to have access to:
 
 - ProjExcel-AddIn64-packed.dll (*64 bit Excel*), or ProjExcel-AddIn-packed.dll (*32 bit Excel*)
 - SharpProj.dll
@@ -42,12 +42,12 @@ Note that **SharpProj** is the **core package** for the Add-in as it makes the [
 
 > The UDFs are categorized using a naming convention consisting of three characters. There are seven such categories: 
 >
-> 1. **`crs`** for coordinate reference system functions,  
-> 2. **`deg`** for angle conversion functions, 
+> 1. **crs** for coordinate reference system functions,  
+> 2. **deg** for angle conversion functions, 
 > 3. **gps** for gpx and kml functions
 > 4. **lib** for library functions
 > 5. **lst** for list functions
-> 6. **`trf`** for coordinate transform functions
+> 6. **trf** for coordinate transform functions
 > 7. **tst** for some test functions
 >
 > The full API is provided in `API_ProjExcel.xlsx`, available in the docs folder
