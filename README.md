@@ -17,7 +17,7 @@ ProjExcel is made available under the [ZLib license](License.md).   It depends o
 
 The three managed .NET libraries have been packed in the Excel extension itself (called `ProjExcel-AddIn-packed.xll` and  `ProjExcel-AddIn64-packed.xll` for the 64-bit version).  SharpProj is a mixed mode (C++/CLI) assembly, that requires access to the native proj code (`proj.db` and `proj.ini`). So for the Add-in to function, the end user needs to have access to:
 
-- ProjExcel-AddIn64-packed.dll (*64 bit Excel*), or ProjExcel-AddIn-packed.dll (*32 bit Excel*)
+- ProjExcel-AddIn64-packed.dll (*for 64 bit Excel*), or ProjExcel-AddIn-packed.dll (*for 32 bit Excel*)
 - SharpProj.dll
 - proj.db
 - proj.ini
