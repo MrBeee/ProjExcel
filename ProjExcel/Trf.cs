@@ -1,5 +1,4 @@
 ﻿using ExcelDna.Integration;
-using MathNet.Numerics.IntegralTransforms;
 using SharpProj;
 using SharpProj.Proj;
 using System;

@@ -72,9 +72,6 @@
     <Reference Include="ExcelDna.IntelliSense, Version=1.1.0.0, Culture=neutral, PublicKeyToken=f225e9659857edbe, processorArchitecture=MSIL">
       <HintPath>..\packages\ExcelDna.IntelliSense.1.10.0-preview5\lib\net462\ExcelDna.IntelliSense.dll</HintPath>
     </Reference>
-    <Reference Include="MathNet.Numerics, Version=6.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\MathNet.Numerics.6.0.0-beta2\lib\net48\MathNet.Numerics.dll</HintPath>
-    </Reference>
     <Reference Include="SharpProj, Version=9.5001.295.0, Culture=neutral, PublicKeyToken=3a930e679d9a0873">
       <HintPath>..\packages\SharpProj.Core.9.5001.295\runtimes\$(SharpProjRuntime)\lib\net47\SharpProj.dll</HintPath>
     </Reference>

@@ -13,9 +13,8 @@ ProjExcel is made available under the [ZLib license](License.md).   It depends o
 | [SharpProj](https://github.com/AmpScm/SharpProj)             | Mixed / Native | 9.5001.295.0    |  Apache 2.0  |
 | [ExcelDna](https://github.com/Excel-DNA/ExcelDna).Integration | Managed .NET   | 1.10.0-preview5 |     ZLIB     |
 | [ExcelDna](https://github.com/Excel-DNA/ExcelDna).IntelliSense | Managed .NET   | 1.10.0-preview5 |     ZLIB     |
-| [MathNet](https://numerics.mathdotnet.com/).Numeric          | Managed .NET   | 6.0.0.0         |     MIT      |
 
-The three managed .NET libraries have been packed in the Excel extension itself (called `ProjExcel-AddIn-packed.xll` and  `ProjExcel-AddIn64-packed.xll` for the 64-bit version).  SharpProj is a mixed mode (C++/CLI) assembly, that requires access to the native proj code (`proj.db` and `proj.ini`). So for the Add-in to function, the end user needs to have access to:
+The two managed .NET libraries have been packed in the Excel extension itself (called `ProjExcel-AddIn-packed.xll` and  `ProjExcel-AddIn64-packed.xll` for the 64-bit version).  SharpProj is a mixed mode (C++/CLI) assembly, that requires access to the native proj code (`proj.db` and `proj.ini`). So for the Add-in to function, the end user needs to have access to:
 
 - ProjExcel-AddIn64-packed.dll (*for 64 bit Excel*), or ProjExcel-AddIn-packed.dll (*for 32 bit Excel*)
 - SharpProj.dll
@@ -56,7 +55,7 @@ Note that **SharpProj** is the **core package** for the Add-in as it makes the [
 
 #### 3	Installation
 
-As already mentioned; the packed XLL is not a standalone file: copy the matching `SharpProj.dll`, `proj.db`, and `proj.ini` from the same `ProjExcel/bin/x64/Release` or `ProjExcel/bin/x86/Release` directory alongside it. Use the x64 output for 64-bit Excel and the x86 output for 32-bit Excel; do not mix the two `SharpProj.dll` versions. `MathNet.Numerics.dll` and the add-in's managed code are included in the packed XLL.
+As already mentioned; the packed XLL is not a standalone file: copy the matching `SharpProj.dll`, `proj.db`, and `proj.ini` from the same `ProjExcel/bin/x64/Release` or `ProjExcel/bin/x86/Release` directory alongside it. Use the x64 output for 64-bit Excel and the x86 output for 32-bit Excel; do not mix the two `SharpProj.dll` versions. The add-in's managed code is included in the packed XLL.
 
 To install the `ProjExcel` add-in, follow these steps:
 

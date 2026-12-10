@@ -2,7 +2,6 @@
 <DnaLibrary Name="ProjExcel Add-In" RuntimeVersion="v4.0" xmlns="http://schemas.excel-dna.net/addin/2020/07/dnalibrary">
   <ExternalLibrary Path="ProjExcel.dll" ExplicitExports="false" LoadFromBytes="true" Pack="true" IncludePdb="false" />
   <ExternalLibrary Path="ExcelDna.IntelliSense.dll" ExplicitExports="false" LoadFromBytes="false" Pack="true" IncludePdb="false" />
-  <Reference Path="MathNet.Numerics.dll" Pack="true" />
 
 	<!--
        The RuntimeVersion attribute above allows the following settings:
